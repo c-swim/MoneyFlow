@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><title>가계부</title></head>
+<body>
+    <h2>가계부 입력</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">등록</button>
+    </form>
+
+    <hr>
+
+    <h2>내역 목록</h2>
+    <table border="1">
+        <tr><th>날짜</th><th>구분</th><th>금액</th><th>내용</th></tr>
+        {% for entry in entries %}
+        <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.type }}</td>
+            <td>{{ entry.amount }}</td>
+            <td>{{ entry.description }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
