@@ -1,27 +1,71 @@
 <!DOCTYPE html>
 <html>
-<head><title>가계부</title></head>
+<head>
+    <title>가계부</title>
+</head>
 <body>
-    <h2>가계부 입력</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">등록</button>
-    </form>
+
+    <h2>{{ member.name }}님의 가계부</h2>
+    <p>
+        잔액: <strong>{{ balance }}원</strong> | 
+        <a href="{% url 'logout' %}">로그아웃</a>
+    </p>
 
     <hr>
 
-    <h2>내역 목록</h2>
-    <table border="1">
-        <tr><th>날짜</th><th>구분</th><th>금액</th><th>내용</th></tr>
-        {% for entry in entries %}
-        <tr>
-            <td>{{ entry.date }}</td>
-            <td>{{ entry.type }}</td>
-            <td>{{ entry.amount }}</td>
-            <td>{{ entry.description }}</td>
-        </tr>
-        {% endfor %}
+    <h3>1. 소분류 추가</h3>
+    <form method="post">
+        {% csrf_token %}
+        <label>새 소분류 이름:</label>
+        <input type="text" name="name" placeholder="식비, 교통비" required>
+        <button type="submit" name="category_add">추가</button>
+    </form>
+
+    <br>
+
+    <h3>2. 가계부 쓰기</h3>
+    <form method="post">
+        {% csrf_token %}
+        <span style="display:inline-block; vertical-align:middle;>
+            <label style="display:block;"><input type="radio" name="is_expense" value="minus" checked> 지출</label>
+            <label style="display:block;"><input type="radio" name="is_expense" value="plus"> 수입</label>
+        </span> | 
+        날짜: {{ entry_form.date }} | 
+        소분류: {{ entry_form.category }} | 
+        내용: <input type="text" name="description" placeholder="내용"><label> | 
+        금액: <input type="number" name="amount" placeholder="금액" required min="0"> 
+        <button type="submit" name="entry_add">등록</button>
+    </form>
+
+    {% if not entry_form.category.field.queryset %}
+        <p style="color:red;">* 위에서 '소분류'를 먼저 추가해주세요.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>내역 목록</h3>
+    <table border="1" width="600">
+        <thead>
+            <tr>
+                <th>날짜</th>
+                <th>구분</th>
+                <th>소분류</th>
+                <th>내용</th>
+                <th>금액</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td>{{ entry.date }}</td>
+                <td>{{ entry.type }}</td>
+                <td>{{ entry.category }}</td>
+                <td>{{ entry.description }}</td>
+                <td>{{ entry.amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+
 </body>
 </html>
