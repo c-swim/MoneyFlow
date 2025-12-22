@@ -157,9 +157,9 @@ def category(request):
         if start_date:
             entries = entries.filter(date__gte=start_date)
         if end_date:
-            entries = entries.filter(date--lte=end_date)
+            entries = entries.filter(date__lte=end_date)
         if search_keyword:
-            entries = entries.filter(description__icontains=search_keyword)
+            entries = entries.filter(desc__icontains=search_keyword)
         entries = entries.order_by('-date')
         total_income = entries.filter(amount__gt=0).aggregate(Sum('amount'))['amount__sum'] or 0
         total_outcome = abs(entries.filter(amount__lt=0).aggregate(Sum('amount'))['amount__sum'] or 0)
