@@ -8,6 +8,7 @@
     <h2>{{ member.name }}님의 가계부</h2>
     <p>
         잔액: <strong>{{ balance }}원</strong> | 
+        <a href="{% url 'category_sum' %}">소분류 통계 확인</a>       
         <a href="{% url 'logout' %}">로그아웃</a>
     </p>
 
