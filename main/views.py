@@ -110,7 +110,7 @@ def add_entry(request):
         form = AccountEntryForm(member.id, request.POST)
         if form.is_valid():
             entry = form.save(commit=False)
-            entry.member = member # 작성자(Member) 수동 지정
+            entry.member = member
             entry.save()
             return redirect('index')
     else:
@@ -132,3 +132,52 @@ def add_category(request):
     else:
         form = CategoryForm()
     return render(request, 'main/add_category.html', {'form': form})
+
+#7.소분류합산
+def category(request):
+    member = get_current_member(request)
+    if not member:
+        return redirect('login')
+        
+    categories = Category.objects.filter(member=member)
+    selected_id = request.GET.get('category_id')
+    start_date = request.GET.get('end_date')
+    search_keyword = request.GET.get('search', '')
+    
+    selected_category = None
+    total_income = 0
+    total_outcome = 0
+    total = 0
+    entries = []
+    
+    if selected_id:
+        try:
+            selected_category = Category.objects.get(id=selected_id, member=member)
+            entries = Accountentry.objects.filter(category=selected_category, member=member)
+        if start_date:
+            entries = entries.filter(date__gte=start_date)
+        if end_date:
+            entries = entries.filter(date--lte=end_date)
+        if search_keyword:
+            entries = entries.filter(description__icontains=search_keyword)
+        entries = entries.order_by('-date')
+        total_income = entries.filter(amount__gt=0).aggregate(Sum('amount'))['amount__sum'] or 0
+        total_outcome = abs(entries.filter(amount__lt=0).aggregate(Sum('amount'))['amount__sum'] or 0)
+        total = total_income - total_outcome
+    except Category.DoesNotExist:
+    pass
+
+#DATA
+context = {
+    'member': member,
+    'catergories': categories,
+    'selected_category': selected_category,
+    'total_income': total_income,
+    'total_outcome': total_outcome,
+    'total': total,
+    'entries': entries,
+    'start_date': start_date or '',
+    'end_date': end_date or '',
+    'search_keyword': search_keyword,
+}
+return render(request, 'main/category_sum.html', context)
