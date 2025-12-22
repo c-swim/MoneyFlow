@@ -1,1 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>통계</title>
+</head>
+<body>
+    <h2>{{ member.name }}님의 금액 통계</h2>
+    <p>
+    <hr>
 
+    <div style="float:left; width:200px; margin-right:20px;">
+      <h3>소분류 선택</h3>
+          {{ cat.name }}
+    </div>
+
+
+    <div style="margin-left:220px;">
+      {% if selected_category %}
+        <h3> {{ selected_category.name }}</h3>
+        <div class="filter_box">
+          <form method="get">
+            <input type="hidden" name="category_id" value="{{ selected_category.id }}
+
+            <strong>기간: </strong>
+            시작일: <input type="date" name="start_date" value="{{ start_date }}>
+            종료일: <input type="date" name="end_date" value="{{ end_date }}>
+            <br><br>
+
+            <strong>키워드: </strong>
+            <input type="text" name="search" value="{{search_word }}" placeholder="내용"
+            <button type="submit">검색</button>
+            <a href="? category.id }}>
+            </a>
+          </form>
+        </div>
+
+        <h4>계</h4>
+        <table border="1" width="100%">
+          <tr>
+            <th>수입</th>
+            <th>지출</th>
+            <th>합산</th>
+          </tr>
+          <tr style="text-allign:center; font-size:20px;">
+            <strong>+{{ total_income }}원</strong>
+            <strong>-{{ total_outcome }}원</strong>
+            <strong>={{ total }}원</strong></strong>
+          </tr>
+        </table>
+
+        <br>
+
+        <h4>상세 ({{ entries|length }}건)</h4>
+        {% if entries %}
+          <table border="1" width="100%">
+            <thread>
+              <tr>
+                <th>날짜</th>
+                <th>구분</th>
+                <th>내용</th>
+                <th>금액</th>
+              </tr>
+            </thread>
+          <tbody>
+            {% for entry in entries %}
+            <tr>
+              <td>{{ entry.date }}</td>
+              <td>{{ entry.type }}</td>
+              <td>{{ entry.desc }}</td>
+              <td style="text-allign:right;">
+                {% if entry.amount > 0 %}
+                  <span +{{ entry.amount }}원</span>
+                {% else %}
+                  <span {{ entry.amount }}원</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>내역 없음<p>
+      {% endif %}
+    </div>
+</body>
+</html>
