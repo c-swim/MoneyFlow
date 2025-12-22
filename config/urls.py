@@ -10,4 +10,5 @@ urlpatterns = [
     path('logout/', views.logout, name='logout'),
     path('add/', views.add_entry, name='add_entry'),
     path('add-category/', views.add_category, name='add_category'),
+    path('category-sum/', views.catergory_sum, name'category_sum'),
 ]
